@@ -2253,29 +2253,72 @@ function renderSafe(){
 /* ---------- calculators ---------- */
 const CALC_KEY = 'reina-calc';
 function calcLoad(){ try { return JSON.parse(localStorage.getItem(CALC_KEY)) || {}; } catch (e) { return {}; } }
-function calcSave(o){ try { localStorage.setItem(CALC_KEY, JSON.stringify(o)); } catch (e) {} }
+function calcSave(o){ try { localStorage.setItem(CALC_KEY, JSON.stringify({...calcLoad(), ...o})); } catch (e) {} }
 function numIn(id){ const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : null; }
 function hm(h){
   let hh = Math.floor(h), mm = Math.round((h - hh) * 60);
   if (mm === 60) { hh += 1; mm = 0; }
   return hh + ' h ' + String(mm).padStart(2, '0') + ' min';
 }
+function nowLocalInput(){
+  const d = new Date(); d.setSeconds(0, 0);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
 function renderCalc(){
   const sec = $('vCalc');
   if (sec.dataset.built) return calcUpdate();
   const s = calcLoad();
+  const sub = s.sub === 'arr' ? 'arr' : 'fuel';
+  const mode = s.amode === 'dep' ? 'dep' : 'arr';
   sec.innerHTML = `<h2>Calculators</h2>
-    <div class="card calc">
-      <h3>Range</h3>
+    <div class="seg" id="cSub">
+      <button type="button" data-cs="fuel" class="${sub === 'fuel' ? 'on' : ''}">Fuel and range</button>
+      <button type="button" data-cs="arr" class="${sub === 'arr' ? 'on' : ''}">Passage time</button>
+    </div>
+    <div class="card calc" id="cPanelFuel" ${sub === 'fuel' ? '' : 'hidden'}>
+      <h3>Fuel and range</h3>
       <label>Fuel in tank (liters)<input id="cFuel" type="number" inputmode="decimal" min="0" step="10" value="${s.fuel ?? 3000}"></label>
       <label>Rate per hour (liters)<input id="cRate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 45" value="${s.rate ?? ''}"></label>
       <label>Cruising speed (knots)<input id="cSpd" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 7" value="${s.spd ?? ''}"></label>
       <label>Distance to cover (nautical miles)<input id="cDist" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 120" value="${s.dist ?? ''}"></label>
       <div id="cFig"></div>
+    </div>
+    <div class="card calc" id="cPanelArr" ${sub === 'arr' ? '' : 'hidden'}>
+      <h3>Passage time</h3>
+      <div class="seg" id="aMode">
+        <button type="button" data-am="arr" class="${mode === 'arr' ? 'on' : ''}">Leaving at</button>
+        <button type="button" data-am="dep" class="${mode === 'dep' ? 'on' : ''}">Arriving by</button>
+      </div>
+      <label id="aRowDep" ${mode === 'arr' ? '' : 'hidden'}>Departure (date and time)<input id="aDep" type="datetime-local" value="${s.dep || nowLocalInput()}"></label>
+      <label id="aRowArr" ${mode === 'dep' ? '' : 'hidden'}>Arrive by (date and time)<input id="aArr" type="datetime-local" value="${s.arrBy || nowLocalInput()}"></label>
+      <label>Cruising speed (knots)<input id="aSpd" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 7" value="${s.aspd ?? ''}"></label>
+      <label>Distance (nautical miles)<input id="aDist" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 120" value="${s.adist ?? ''}"></label>
+      <div id="aFig"></div>
     </div>`;
   sec.dataset.built = '1';
-  sec.addEventListener('input', calcUpdate);
+  sec.addEventListener('click', e => {
+    const sub = e.target.closest('[data-cs]');
+    if (sub) {
+      const id = sub.dataset.cs;
+      sec.querySelectorAll('[data-cs]').forEach(x => x.classList.toggle('on', x === sub));
+      $('cPanelFuel').hidden = id !== 'fuel';
+      $('cPanelArr').hidden = id !== 'arr';
+      calcSave({sub: id});
+      return;
+    }
+    const m = e.target.closest('[data-am]');
+    if (m) {
+      const id = m.dataset.am;
+      sec.querySelectorAll('[data-am]').forEach(x => x.classList.toggle('on', x === m));
+      $('aRowDep').hidden = id !== 'arr';
+      $('aRowArr').hidden = id !== 'dep';
+      calcSave({amode: id});
+      arrUpdate();
+    }
+  });
+  sec.addEventListener('input', () => { calcUpdate(); arrUpdate(); });
   calcUpdate();
+  arrUpdate();
 }
 function calcUpdate(){
   const fuel = numIn('cFuel') ?? 0, rate = numIn('cRate'), spd = numIn('cSpd'), dist = numIn('cDist');
@@ -2303,6 +2346,23 @@ function calcUpdate(){
     }
   }
   f.innerHTML = html;
+}
+function arrUpdate(){
+  const mode = calcLoad().amode === 'dep' ? 'dep' : 'arr';
+  const known = mode === 'arr' ? $('aDep').value : $('aArr').value;
+  const spd = numIn('aSpd'), dist = numIn('aDist');
+  calcSave({dep: $('aDep').value, arrBy: $('aArr').value, aspd: $('aSpd').value, adist: $('aDist').value});
+  const f = $('aFig');
+  const kd = known ? new Date(known) : null;
+  if (!kd || isNaN(kd)) { f.innerHTML = `<p class="calc-hint">Enter your ${mode === 'arr' ? 'departure time' : 'arrival time'}.</p>`; return; }
+  if (!spd) { f.innerHTML = '<p class="calc-hint">Enter your cruising speed.</p>'; return; }
+  if (dist === null) { f.innerHTML = '<p class="calc-hint">Enter the distance.</p>'; return; }
+  // Hours = nautical miles ÷ knots, rounded to the minute so the times match the hours and minutes shown
+  const t = dist / spd, shift = Math.round(t * 60) * 60000;
+  const other = new Date(mode === 'arr' ? kd.getTime() + shift : kd.getTime() - shift);
+  const when = other.toLocaleString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  f.innerHTML = `<div class="calc-big"><span>Time at sea</span><b>${hm(t)}</b></div>
+    <div class="calc-big"><span>${mode === 'arr' ? 'You arrive' : 'Leave by'}</span><b>${when}</b></div>`;
 }
 
 /* ---------- voice typing ---------- */
