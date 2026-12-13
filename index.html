@@ -129,7 +129,7 @@ button.bad{color:var(--hi)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .actions>*{flex:1 1 110px}
 textarea.csv{font-size:12px;min-height:110px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(9,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
 .tabbar button{border:0;background:none;color:var(--mut);font-size:10.5px;padding:6px 2px;display:grid;justify-items:center;gap:2px}
 .tabbar button b{font-size:18px;line-height:1}
 .tabbar button.on{color:var(--acc);font-weight:bold}
@@ -346,6 +346,13 @@ body:has(#sheet.on.wkon) #sync{display:none !important}
 .tsq{aspect-ratio:1/1;border-radius:22px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:bold;color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:8px}
 .tsq b{font-size:34px;line-height:1;color:var(--acc)}
 .tsq small{font-size:13px;font-weight:normal;color:var(--mut)}
+.calc h3{margin:0 0 8px;font-size:16px}
+.calc label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+.calc label input{margin-top:4px;font-size:16px}
+.calc-big{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.calc-big span{font-size:14px;color:var(--mut)}
+.calc-big b{font-size:20px}
+.calc-hint{font-size:13px;color:var(--mut);margin:8px 0 0}
 body.fit{height:100vh;overflow:hidden;padding-bottom:0}
 body.fit main{padding-bottom:0}
 .fitgrid{grid-template-rows:repeat(3,1fr);gap:12px;margin-top:10px}
@@ -378,7 +385,7 @@ body.fit main{padding-bottom:0}
 #acctbox{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
 #acctbox .bx{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:380px}
 #acctbox .bx p{margin:6px 0 10px;font-size:14px}#acctbox .row{display:flex;gap:8px;margin-top:10px}#acctbox .row button{flex:1}
-.tabbar{grid-template-columns:repeat(8,1fr)!important}
+.tabbar{grid-template-columns:repeat(9,1fr)!important}
 .tabbar button{font-size:10px!important;padding:6px 0!important}
 /* Desktop (wide screens): sidebar navigation, Home and Jobs in two columns, tiles and systems four across */
 @media (min-width:960px){
@@ -498,6 +505,7 @@ details.hx .hbody .facts{margin-top:8px}
   </section>
 
   <section id="vSafe" hidden></section>
+  <section id="vCalc" hidden></section>
 
   <section id="vDocs" hidden>
     <h2>Documents</h2><p>Paperwork linked to each job.</p>
@@ -542,6 +550,7 @@ details.hx .hbody .facts{margin-top:8px}
   <button data-act="view" data-v="vDocs"><b>▢</b>Docs</button>
   <button data-act="view" data-v="vCost"><b>£</b>Costs</button>
   <button data-act="view" data-v="vSafe"><b>✚</b>Safety</button>
+  <button data-act="view" data-v="vCalc"><b>∑</b>Calc</button>
 </nav>
 
 <div class="scrim" id="scrim" data-act="close"></div>
@@ -2241,6 +2250,61 @@ function renderSafe(){
       <p style="margin:8px 0 0">This tab is ready for the safety and compliance list. We will fill it in together.</p></div>`;
 }
 
+/* ---------- calculators ---------- */
+const CALC_KEY = 'reina-calc';
+function calcLoad(){ try { return JSON.parse(localStorage.getItem(CALC_KEY)) || {}; } catch (e) { return {}; } }
+function calcSave(o){ try { localStorage.setItem(CALC_KEY, JSON.stringify(o)); } catch (e) {} }
+function numIn(id){ const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : null; }
+function hm(h){
+  let hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  if (mm === 60) { hh += 1; mm = 0; }
+  return hh + ' h ' + String(mm).padStart(2, '0') + ' min';
+}
+function renderCalc(){
+  const sec = $('vCalc');
+  if (sec.dataset.built) return calcUpdate();
+  const s = calcLoad();
+  sec.innerHTML = `<h2>Calculators</h2>
+    <div class="card calc">
+      <h3>Range</h3>
+      <label>Fuel in tank (liters)<input id="cFuel" type="number" inputmode="decimal" min="0" step="10" value="${s.fuel ?? 3000}"></label>
+      <label>Rate per hour (liters)<input id="cRate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 45" value="${s.rate ?? ''}"></label>
+      <label>Cruising speed (knots)<input id="cSpd" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 7" value="${s.spd ?? ''}"></label>
+      <label>Distance to cover (nautical miles)<input id="cDist" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 120" value="${s.dist ?? ''}"></label>
+      <div id="cFig"></div>
+    </div>`;
+  sec.dataset.built = '1';
+  sec.addEventListener('input', calcUpdate);
+  calcUpdate();
+}
+function calcUpdate(){
+  const fuel = numIn('cFuel') ?? 0, rate = numIn('cRate'), spd = numIn('cSpd'), dist = numIn('cDist');
+  calcSave({fuel: $('cFuel').value, rate: $('cRate').value, spd: $('cSpd').value, dist: $('cDist').value});
+  const f = $('cFig');
+  if (!rate) {
+    f.innerHTML = '<p class="calc-hint">Enter your rate per hour to see the figures.</p>';
+    return;
+  }
+  // Hours = liters ÷ liters per hour
+  let html = `<div class="calc-big"><span>Hours on fuel in tank</span><b>${hm(fuel / rate)}</b></div>`;
+  if (!spd) {
+    html += '<p class="calc-hint">Enter your cruising speed to see range and time.</p>';
+  } else {
+    // Range = knots × hours
+    html += `<div class="calc-big"><span>Range on fuel in tank</span><b>${Math.round(spd * fuel / rate)} nm</b></div>`;
+    if (dist === null) {
+      html += '<p class="calc-hint">Enter a distance to see the time and fuel for it.</p>';
+    } else {
+      // Hours = nautical miles ÷ knots; liters = hours × liters per hour
+      const t = dist / spd, need = t * rate;
+      html += `<div class="calc-big"><span>Time to cover ${dist} nm</span><b>${hm(t)}</b></div>
+        <div class="calc-big"><span>Fuel needed for that distance</span><b>${Math.round(need)} L</b></div>
+        <p class="calc-hint">${need <= fuel ? 'Fits in the fuel you have.' : 'Short by ' + Math.round(need - fuel) + ' L.'}</p>`;
+    }
+  }
+  f.innerHTML = html;
+}
+
 /* ---------- voice typing ---------- */
 const VLANGS = [['en-GB', 'EN'], ['en-US', 'US'], ['es-ES', 'ES'], ['it-IT', 'IT'], ['fr-FR', 'FR']];
 const voiceLang = () => { try { return localStorage.getItem('reina-voice') || 'en-GB'; } catch (e) { return 'en-GB'; } };
@@ -2384,7 +2448,7 @@ function phStep(d){ const n = PHI + d; if (n < 0 || n >= PHVIEW.length) return; 
 })();
 
 /* ---------- navigation and rendering ---------- */
-const VIEWS = {vHome: renderHome, vJobs: renderJobs, vSys: renderSys, vSysDetail: renderSysDetail, vSpares: renderSpares, vArch: renderArchPage, vDocs: renderDocs, vCost: renderCost, vSafe: renderSafe};
+const VIEWS = {vHome: renderHome, vJobs: renderJobs, vSys: renderSys, vSysDetail: renderSysDetail, vSpares: renderSpares, vArch: renderArchPage, vDocs: renderDocs, vCost: renderCost, vSafe: renderSafe, vCalc: renderCalc};
 let ACTIVE = 'vHome';
 function show(v){
   ACTIVE = v;
