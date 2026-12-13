@@ -353,6 +353,7 @@ body:has(#sheet.on.wkon) #sync{display:none !important}
 .calc-big span{font-size:14px;color:var(--mut)}
 .calc-big b{font-size:20px}
 .calc-hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.calc [hidden]{display:none!important}
 body.fit{height:100vh;overflow:hidden;padding-bottom:0}
 body.fit main{padding-bottom:0}
 .fitgrid{grid-template-rows:repeat(3,1fr);gap:12px;margin-top:10px}
@@ -2264,16 +2265,18 @@ function nowLocalInput(){
   const d = new Date(); d.setSeconds(0, 0);
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
+const CALC_PANELS = {fuel: 'cPanelFuel', arr: 'cPanelArr', used: 'cPanelUsed'};
 function renderCalc(){
   const sec = $('vCalc');
   if (sec.dataset.built) return calcUpdate();
   const s = calcLoad();
-  const sub = s.sub === 'arr' ? 'arr' : 'fuel';
+  const sub = ['arr', 'used'].includes(s.sub) ? s.sub : 'fuel';
   const mode = s.amode === 'dep' ? 'dep' : 'arr';
   sec.innerHTML = `<h2>Calculators</h2>
     <div class="seg" id="cSub">
       <button type="button" data-cs="fuel" class="${sub === 'fuel' ? 'on' : ''}">Fuel and range</button>
       <button type="button" data-cs="arr" class="${sub === 'arr' ? 'on' : ''}">Passage time</button>
+      <button type="button" data-cs="used" class="${sub === 'used' ? 'on' : ''}">Fuel used</button>
     </div>
     <div class="card calc" id="cPanelFuel" ${sub === 'fuel' ? '' : 'hidden'}>
       <h3>Fuel and range</h3>
@@ -2294,16 +2297,20 @@ function renderCalc(){
       <label>Cruising speed (knots)<input id="aSpd" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 7" value="${s.aspd ?? ''}"></label>
       <label>Distance (nautical miles)<input id="aDist" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 120" value="${s.adist ?? ''}"></label>
       <div id="aFig"></div>
+    </div>
+    <div class="card calc" id="cPanelUsed" ${sub === 'used' ? '' : 'hidden'}>
+      <h3>Fuel used</h3>
+      <div id="uFig"></div>
     </div>`;
   sec.dataset.built = '1';
   sec.addEventListener('click', e => {
-    const sub = e.target.closest('[data-cs]');
-    if (sub) {
-      const id = sub.dataset.cs;
-      sec.querySelectorAll('[data-cs]').forEach(x => x.classList.toggle('on', x === sub));
-      $('cPanelFuel').hidden = id !== 'fuel';
-      $('cPanelArr').hidden = id !== 'arr';
+    const tab = e.target.closest('[data-cs]');
+    if (tab) {
+      const id = tab.dataset.cs;
+      sec.querySelectorAll('[data-cs]').forEach(x => x.classList.toggle('on', x === tab));
+      Object.keys(CALC_PANELS).forEach(k => { $(CALC_PANELS[k]).hidden = k !== id; });
       calcSave({sub: id});
+      usedUpdate();
       return;
     }
     const m = e.target.closest('[data-am]');
@@ -2314,11 +2321,13 @@ function renderCalc(){
       $('aRowArr').hidden = id !== 'dep';
       calcSave({amode: id});
       arrUpdate();
+      usedUpdate();
     }
   });
-  sec.addEventListener('input', () => { calcUpdate(); arrUpdate(); });
+  sec.addEventListener('input', () => { calcUpdate(); arrUpdate(); usedUpdate(); });
   calcUpdate();
   arrUpdate();
+  usedUpdate();
 }
 function calcUpdate(){
   const fuel = numIn('cFuel') ?? 0, rate = numIn('cRate'), spd = numIn('cSpd'), dist = numIn('cDist');
@@ -2363,6 +2372,20 @@ function arrUpdate(){
   const when = other.toLocaleString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
   f.innerHTML = `<div class="calc-big"><span>Time at sea</span><b>${hm(t)}</b></div>
     <div class="calc-big"><span>${mode === 'arr' ? 'You arrive' : 'Leave by'}</span><b>${when}</b></div>`;
+}
+function usedUpdate(){
+  // Fuel used = time at sea (Passage time) × rate per hour (Fuel and range)
+  const fuel = numIn('cFuel') ?? 0, rate = numIn('cRate');
+  const spd = numIn('aSpd'), dist = numIn('aDist');
+  const u = $('uFig');
+  if (!rate || !spd || dist === null) {
+    u.innerHTML = '<p class="calc-hint">Enter the rate per hour on Fuel and range, and the speed and distance on Passage time.</p>';
+    return;
+  }
+  const t = dist / spd, used = t * rate, left = fuel - used;
+  u.innerHTML = `<p class="calc-hint">Rate ${rate} L per hour, over ${hm(t)} at sea.</p>
+    <div class="calc-big"><span>Fuel used</span><b>${Math.round(used)} L</b></div>
+    <div class="calc-big"><span>Fuel left in tank</span><b>${left >= 0 ? Math.round(left) + ' L' : 'Short by ' + Math.round(-left) + ' L'}</b></div>`;
 }
 
 /* ---------- voice typing ---------- */
