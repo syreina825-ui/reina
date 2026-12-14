@@ -534,6 +534,9 @@ details.hx .hbody .facts{margin-top:8px}
     </div>
     <div id="archPhotos" hidden>
       <p style="margin-top:8px">Every photo added to a job, newest first. Tap one to view it.</p>
+      <button class="pri attbig" data-act="galcam" style="margin-top:10px"><span>📷</span> Take a photo</button>
+      <input id="galCam" type="file" accept="image/*" capture="environment" hidden>
+      <div id="galMsg"></div>
       <div class="sbox" style="margin:12px 0"><input id="phq" type="search" placeholder="Search by job or date" autocomplete="off"><button data-act="phclear">Clear</button></div>
       <div class="chips" id="phchips"></div>
       <div id="phgrid"><div class="empty">Loading…</div></div>
@@ -1851,6 +1854,7 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'drvq'
 document.addEventListener('change', e => {
   const t = e.target;
   if (t && t.id === 'attCam') { attUpload(t.files[0], 'photos'); t.value = ''; }
+  if (t && t.id === 'galCam') { galUpload(t.files[0]); t.value = ''; }
   if (t && t.id === 'attFile') { attUpload(t.files[0], ATT.kind); t.value = ''; }
 });
 
@@ -2568,6 +2572,23 @@ function acctAct(act){
 }
 
 /* ---------- photo gallery (inside Archive) ---------- */
+/* camera button in the gallery: the photo goes to the Photos folder with no job attached */
+async function galUpload(file){
+  if (!file) return;
+  const msg = (t, c) => { const e = $('galMsg'); if (e) { e.className = 'attmsg ' + (c || ''); e.textContent = t; } };
+  msg('Saving photo…', '');
+  try {
+    const data = await shrinkImage(file);
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    const nm = `Photo ${todayISO()} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.jpg`;
+    google.script.run.withSuccessHandler(r => {
+      msg('Saved to the gallery ✓ (Not in a job folder)', 'ok');
+      PHF = ''; $('phq').value = '';
+      phLoad();
+    }).withFailureHandler(e => msg('Not saved: ' + (e && e.message || 'error'), 'bad'))
+      .uploadFile({jobId: '', title: '', kind: 'photos', name: nm, mime: 'image/jpeg', data}, AUTH);
+  } catch (e) { msg('Not saved: ' + (e && e.message || 'error'), 'bad'); }
+}
 let PH = [], PHLOADED = false, PHF = '', ARCHMODE = 'jobs', PHVIEW = [], PHI = 0;
 const THUMBS = {}, THQ = []; let thBusy = 0;
 function renderArchPage(){
@@ -2767,6 +2788,7 @@ document.addEventListener('click', e => {
     if (act === 'attach') return attachStart();
     if (act === 'attkind') { ATT.kind = a.dataset.k; return openAttach(ATT.id); }
     if (act === 'attcam') return $('attCam').click();
+    if (act === 'galcam') return $('galCam').click();
     if (act === 'attup') return $('attFile').click();
     if (act === 'attdrive') return attDrive();
     if (act === 'attreopen') return openAttach(ATT.id);
