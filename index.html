@@ -617,29 +617,44 @@ async function qFlush(){
   QBUSY = false; offBar();
   if (did && !qLen()) { setSync('Back online · all changes saved'); if (reload) loadJobs(); }
 }
+const READ_TIMEOUT = 10000; /* a read with a weak signal falls back to the saved copy after this many seconds */
+const cacheStamp = () => { try { return Number(localStorage.getItem('reina-cache-at')) || null; } catch (e) { return null; } };
 function callApi(name, args, ok, bad){
-  const w = WRITES.has(name), ck = 'reina-c-' + name + JSON.stringify(args.slice(0, -1));
+  const w = WRITES.has(name), rd = READS.has(name), ck = 'reina-c-' + name + JSON.stringify(args.slice(0, -1));
   if (w && (qLen() || isOffline())) { qPush(name, args); if (isOffline()) setSync('Offline · saved on this phone, will sync'); else qFlush(); return; }
-  RAW(name, args).then(r => {
-    if (READS.has(name)) { try { localStorage.setItem(ck, JSON.stringify(r === undefined ? null : r)); } catch (e) {} }
-    STALE = false; offBar(); if (ok) ok(r); if (w) qFlush();
-  }, e => {
+  let settled = false, timedOut = false;
+  const fail = e => {
     if (isNetErr(e)) {
       if (w) { qPush(name, args); setSync('Offline · saved on this phone, will sync'); return; }
-      if (READS.has(name)) { let c; try { c = JSON.parse(localStorage.getItem(ck)); } catch (x) {} if (c !== null && c !== undefined) { STALE = true; offBar(); if (ok) ok(c); return; } }
+      if (rd) { let c; try { c = JSON.parse(localStorage.getItem(ck)); } catch (x) {} if (c !== null && c !== undefined) { STALE = true; offBar(); if (ok) ok(c); return; } }
       e = new Error('No signal. Try again when you are back online.');
     }
     if (bad) bad(e);
+  };
+  /* reads only: never leave the screen waiting on a dead signal; writes are never timed out (avoids double saves) */
+  const timer = rd ? setTimeout(() => { if (!settled) { settled = true; timedOut = true; fail(new TypeError('timeout')); } }, READ_TIMEOUT) : null;
+  RAW(name, args).then(r => {
+    if (rd) { try { localStorage.setItem(ck, JSON.stringify(r === undefined ? null : r)); localStorage.setItem('reina-cache-at', String(Date.now())); } catch (e) {} }
+    if (timedOut) { /* late reply after a fallback: show the fresh data */ if (STALE) { STALE = false; offBar(); if (ok) ok(r); } return; }
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    STALE = false; offBar(); if (ok) ok(r); if (w) qFlush();
+  }, e => {
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    fail(e);
   });
 }
 const chain = (ok, bad) => new Proxy({}, {get: (t, name) => name === 'withSuccessHandler' ? f => chain(f, bad) : name === 'withFailureHandler' ? f => chain(ok, f) : (...args) => callApi(name, args, ok, bad)});
 try { window.google.script.run = chain(null, null); } catch (e) {}
 function offBar(){
   const b = document.getElementById('offbar'); if (!b) return;
-  const n = qLen(); let t = '';
-  if (isOffline()) t = 'Offline' + (n ? ' · ' + n + ' change' + (n > 1 ? 's' : '') + ' waiting to sync' : ' · showing the last saved copy');
+  const n = qLen(); let t = '', at = cacheStamp(), when = '';
+  if (at) { try { when = new Date(at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); } catch (e) {} }
+  const saved = when ? 'the copy saved ' + when : 'the last saved copy';
+  if (isOffline()) t = 'Offline' + (n ? ' · ' + n + ' change' + (n > 1 ? 's' : '') + ' waiting to sync' : ' · showing ' + saved);
   else if (n) t = 'Syncing ' + n + ' change' + (n > 1 ? 's' : '') + '…';
-  else if (STALE) t = 'Showing the last saved copy';
+  else if (STALE) t = 'Showing ' + saved;
   b.textContent = t; b.classList.toggle('on', !!t);
 }
 setInterval(() => { offBar(); qFlush(); }, 20000);
