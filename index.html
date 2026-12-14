@@ -463,6 +463,21 @@ details.hx .hbody .facts{margin-top:8px}
 @media (prefers-reduced-motion:reduce){#intro .ii-w,#intro .ii-boat{animation:none}}
 #intro .ii-ic{position:relative;width:240px;height:240px;border-radius:40%;background:#0b6e99;display:flex;align-items:center;justify-content:center}
 #intro .ii-ic span{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:150px;color:#ffffff;line-height:1;margin-top:-6px}
+/* receipts (Costs page) */
+.rcprow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin:0 0 8px;color:var(--ink)}
+.rcprow img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none}
+.rcprow span{min-width:0}
+.rcprow b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcprow small{color:var(--mut);font-size:13px}
+#rcpView{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#rcpView[hidden]{display:none}
+#rcpView .rv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0px))}
+#rcpView .rv-top b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#rcpView .rv-x{background:none;border:1px solid #5b6b78;color:#fff;border-radius:10px;padding:7px 14px;font-size:15px;flex:none}
+#rcpView .rv-img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px}
+#rcpView .rv-img img{max-width:100%;max-height:100%;object-fit:contain}
+#rcpView .rv-sum{max-height:36vh;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 18px;background:#17222c;border-top:1px solid #283642;line-height:1.5;font-size:15px}
+#rcpView .rv-sum small{color:#8b98a5}
 </style>
 </head>
 <body>
@@ -561,6 +576,21 @@ details.hx .hbody .facts{margin-top:8px}
       <div class="chips" id="invchips"></div>
       <div id="invlist"><div class="empty">Loading…</div></div>
       <button data-act="invtoggle" style="width:100%;margin-top:12px">Close invoices ▴</button>
+    </div>
+    <button class="archbar" id="rcpbar" data-act="rcptoggle">
+      <span><b>🧾 Receipts</b><small id="rcpsub">Snap a receipt and keep it with its summary</small></span><i id="rcpch">▸</i></button>
+    <div class="archwin" id="rcpwin" hidden>
+      <button class="pri attbig" data-act="rcpcam"><span>📷</span> Take a picture of a receipt</button>
+      <input id="rcpCam" type="file" accept="image/*" capture="environment" hidden>
+      <div id="rcpMsg"></div>
+      <div class="sbox" style="margin:10px 0"><input id="rcpq" type="search" placeholder="Search by name, date or amount" autocomplete="off"><button data-act="rcpclear">Clear</button></div>
+      <div id="rcplist"><div class="empty">Loading…</div></div>
+      <button data-act="rcptoggle" style="width:100%;margin-top:12px">Close receipts ▴</button>
+    </div>
+    <div id="rcpView" hidden>
+      <div class="rv-top"><b id="rvTitle"></b><button class="rv-x" data-act="rcpclose">Close</button></div>
+      <div class="rv-img"><img id="rvImg" alt=""></div>
+      <div class="rv-sum" id="rvSum"></div>
     </div>
     <h2>Costs</h2><p>Figures are only as complete as the costs recorded for each job.</p>
     <div class="tiles" id="cTiles" style="margin:12px 0"></div>
@@ -1855,9 +1885,64 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t && t.id === 'attCam') { attUpload(t.files[0], 'photos'); t.value = ''; }
   if (t && t.id === 'galCam') { galUpload(t.files[0]); t.value = ''; }
+  if (t && t.id === 'rcpCam') { rcpUpload(t.files[0]); t.value = ''; }
   if (t && t.id === 'attFile') { attUpload(t.files[0], ATT.kind); t.value = ''; }
 });
 
+
+/* ---------- receipts (Costs page): photos of receipts with a name and a summary ---------- */
+let RCPOPEN = false, RCP = [], RCPLOADED = false, RCPI = null;
+function rcpSync(){
+  $('rcpwin').hidden = !RCPOPEN; $('rcpch').textContent = RCPOPEN ? '▾' : '▸'; $('rcpbar').classList.toggle('open', RCPOPEN);
+  if (RCPOPEN) { if (!RCPLOADED) rcpLoad(); else rcpRender(); }
+}
+function rcpLoad(){
+  $('rcplist').innerHTML = '<div class="empty">Loading…</div>';
+  google.script.run.withSuccessHandler(list => { RCP = list || []; RCPLOADED = true; rcpRender(); })
+    .withFailureHandler(e => { $('rcplist').innerHTML = '<div class="empty">Could not load: ' + esc(e && e.message || 'error') + '</div>'; })
+    .listReceipts(AUTH);
+}
+function rcpRender(){
+  const q = (($('rcpq') || {}).value || '').toLowerCase().trim();
+  const items = RCP.filter(r => !q || [r.name, r.file, r.summary, r.date, r.amount].join(' ').toLowerCase().includes(q));
+  $('rcplist').innerHTML = items.length ? items.map(r => `<button class="rcprow" data-act="rcpopen" data-id="${esc(r.id)}">
+      <img alt="" ${THUMBS[r.id] ? `src="${THUMBS[r.id]}"` : ''}>
+      <span><b>${esc(r.name || 'Not named yet')}</b><small>${esc([r.date || r.added, r.amount].filter(Boolean).join(' · '))}${r.summary ? '' : ' · waiting for summary'}</small></span></button>`).join('')
+    : `<div class="empty">${RCP.length ? 'No receipts match.' : 'No receipts yet. Tap the camera button to add one.'}</div>`;
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); thLoad(en.target); } }), {rootMargin: '200px'});
+  document.querySelectorAll('#rcplist .rcprow').forEach(b => { if (!THUMBS[b.dataset.id]) io.observe(b); });
+  if (RCPLOADED) { const waiting = RCP.filter(r => !r.summary).length; $('rcpsub').textContent = RCP.length + ' receipt' + (RCP.length === 1 ? '' : 's') + (waiting ? ' · ' + waiting + ' waiting for a summary' : ''); }
+}
+async function rcpUpload(file){
+  if (!file) return;
+  const msg = (t, c) => { const e = $('rcpMsg'); if (e) { e.className = 'attmsg ' + (c || ''); e.textContent = t; } };
+  msg('Saving receipt…', '');
+  try {
+    const data = await shrinkImage(file);
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    const nm = `Receipt ${todayISO()} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.jpg`;
+    google.script.run.withSuccessHandler(r => {
+      msg('Saved. It shows as "Not named yet" until its name and summary are written.', 'ok');
+      RCP.unshift({id: r.id, file: r.name, added: 'Today', t: Date.now(), url: r.url, name: '', date: '', amount: '', summary: ''});
+      rcpRender();
+    }).withFailureHandler(e => msg('Not saved: ' + (e && e.message || 'error'), 'bad'))
+      .uploadFile({jobId: '', title: '', kind: 'receipts', name: nm, mime: 'image/jpeg', data}, AUTH);
+  } catch (e) { msg('Not saved: ' + (e && e.message || 'error'), 'bad'); }
+}
+function rcpView(id){
+  const r = RCP.find(x => String(x.id) === String(id)); if (!r) return;
+  RCPI = String(id);
+  $('rvTitle').textContent = r.name || r.file || 'Receipt';
+  $('rvImg').removeAttribute('src'); $('rvImg').alt = r.name || 'Receipt';
+  $('rvSum').innerHTML = (r.date || r.amount ? `<small>${esc([r.date, r.amount].filter(Boolean).join(' · '))}</small><br>` : '')
+    + (r.summary ? esc(r.summary).replace(/\n/g, '<br>') : '<small>No summary written yet. Send this receipt to Claude to name it and write the summary.</small>');
+  $('rcpView').hidden = false;
+  google.script.run.withSuccessHandler(d => { if (RCPI === String(id)) $('rvImg').src = d; })
+    .withFailureHandler(e => { $('rvSum').insertAdjacentHTML('afterbegin', '<small>Picture not loaded: ' + esc(e && e.message || 'error') + '</small><br>'); })
+    .getImage(id, AUTH);
+}
+function rcpClose(){ RCPI = null; $('rcpView').hidden = true; $('rvImg').removeAttribute('src'); }
+document.addEventListener('input', e => { if (e.target && e.target.id === 'rcpq') rcpRender(); });
 
 /* ---------- invoices on the Costs page ---------- */
 let INVOPEN = false, INV = [], INVF = 'paid', INVLOADED = false;
@@ -2738,6 +2823,11 @@ document.addEventListener('click', e => {
     if (act === 'prio') { F.p = a.dataset.p; return renderJobs(); }
     if (act === 'ex') { $('jq').value = ($('jq').value + ' ' + a.dataset.ex).trim(); return renderJobs(); }
     if (act === 'clearq') { $('jq').value = ''; return renderJobs(); }
+    if (act === 'rcptoggle') { RCPOPEN = !RCPOPEN; return rcpSync(); }
+    if (act === 'rcpcam') return $('rcpCam').click();
+    if (act === 'rcpopen') return rcpView(a.dataset.id);
+    if (act === 'rcpclose') return rcpClose();
+    if (act === 'rcpclear') { $('rcpq').value = ''; return rcpRender(); }
     if (act === 'invtoggle') { INVOPEN = !INVOPEN; invSync(); if (INVOPEN) { $('invbar').scrollIntoView({block: 'start'}); } return; }
     if (act === 'invclear') { $('invq').value = ''; return invRender(); }
     if (act === 'wktog') { wkTick(a.dataset.id, a.dataset.k); return; }
