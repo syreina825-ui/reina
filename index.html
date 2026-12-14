@@ -15,7 +15,6 @@
 :root[data-theme=dark]{--bg:#0e151c;--card:#17222c;--ink:#e6edf3;--mut:#8b98a5;--line:#283642;--acc:#4fb3da;--mid:#5d6b78;--soft:#1b2d39;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,Helvetica,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#000;color:#fff;border-bottom:1px solid #000;display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
 .herobtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .draftbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;font-size:14px}
 .hero .herobtns>button{margin-top:0}
@@ -129,7 +128,7 @@ button.bad{color:var(--hi)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .actions>*{flex:1 1 110px}
 textarea.csv{font-size:12px;min-height:110px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(9,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid #000;display:grid;grid-template-columns:repeat(9,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
 .tabbar button{border:0;background:none;color:var(--mut);font-size:10.5px;padding:6px 2px;display:grid;justify-items:center;gap:2px}
 .tabbar button b{font-size:18px;line-height:1}
 .tabbar button.on{color:var(--acc);font-weight:bold}
@@ -400,7 +399,6 @@ body.fit main{padding-bottom:0}
 /* Desktop (wide screens): sidebar navigation, Home and Jobs in two columns, tiles and systems four across */
 @media (min-width:960px){
   body{padding-left:228px}
-  header.top{padding:14px 28px}
   .tabbar{top:0;bottom:0;left:0;right:auto;width:228px;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:20px 12px;border-top:0;border-right:1px solid var(--line);overflow-y:auto;grid-template-columns:none!important}
   .tabbar button{display:flex;flex-direction:row;align-items:center;gap:12px;justify-items:unset;font-size:15px!important;padding:11px 14px!important;border-radius:12px;text-align:left;color:var(--ink)}
   .tabbar button b{font-size:18px;width:22px;text-align:center;flex:none}
@@ -450,13 +448,41 @@ details.hx .hbody .facts{margin-top:8px}
 #offbar.on{display:block}
 .mvbtn{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;font-size:15px}
 .safe-empty{text-align:center;color:var(--mut);padding:30px 16px}
+
+/* launch intro, shown once per session: the deep sea screen with the black line art moving, then it fades */
+@keyframes iiDrift{from{transform:translateX(0)}to{transform:translateX(-130px)}}
+@keyframes iiBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#intro{position:fixed;inset:0;z-index:250;background:linear-gradient(180deg,#0b6e99 0%,#0d2230 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .5s ease}
+#intro.off{opacity:0;pointer-events:none}
+#intro svg{position:absolute;inset:0;width:100%;height:100%}
+#intro .ii-w{animation:iiDrift 6s linear infinite}
+#intro .ii-w2{animation-duration:8s}
+#intro .ii-w3{animation-duration:7s}
+#intro .ii-w4{animation-duration:9s}
+#intro .ii-boat{animation:iiBob 4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#intro .ii-w,#intro .ii-boat{animation:none}}
+#intro .ii-ic{position:relative;width:240px;height:240px;border-radius:40%;background:#0b6e99;display:flex;align-items:center;justify-content:center}
+#intro .ii-ic span{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:150px;color:#ffffff;line-height:1;margin-top:-6px}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true">
+<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<g class="ii-w"><path d="M-130 70 q32.5 -18 65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0"/></g>
+<g class="ii-w ii-w2"><path d="M-130 104 q32.5 -18 65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0"/></g>
+<g class="ii-boat">
+<path d="M195 150 L195 214"/>
+<path d="M195 152 L195 212 L162 212 Z"/>
+<path d="M195 160 L195 212 L226 212 Z"/>
+<path d="M140 216 L250 216 L236 236 L154 236 Z"/>
+</g>
+<g class="ii-w ii-w3"><path d="M-130 600 q32.5 -18 65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0"/></g>
+<g class="ii-w ii-w4"><path d="M-130 636 q32.5 -18 65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0 t65 0"/></g>
+</svg>
+<div class="ii-ic"><span>R</span></div>
+</div>
 
-<header class="top">
-  <div class="brand"><div class="logo">⚓</div><div>Reina<small>Maintenance</small></div></div>
-</header>
+
 <div id="offbar"></div>
 
 <main>
@@ -575,6 +601,13 @@ details.hx .hbody .facts{margin-top:8px}
 <p id="lockMsg" style="margin:10px 0 0;color:#b3261e;font-size:14px;min-height:18px"></p></div></div>
 <div id="sync" style="position:fixed;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));font-size:12px;padding:4px 10px;border-radius:12px;background:#000a;color:#fff;z-index:99;pointer-events:none"></div>
 <script>
+/* launch intro: plays once per browser session while the app starts, then fades away */
+(function(){
+  const el = document.getElementById('intro'); if (!el) return;
+  let seen = false; try { seen = sessionStorage.getItem('reina-intro') === '1'; sessionStorage.setItem('reina-intro', '1'); } catch (e) {}
+  if (seen) { el.remove(); return; }
+  setTimeout(() => { el.classList.add('off'); setTimeout(() => el.remove(), 550); }, 2200);
+})();
 /* Works two ways: inside Apps Script (google.script.run) or hosted anywhere (fetch to the API). */
 /* STEP FOR THE WEBSITE VERSION ONLY: replace the text between the quotes with your Apps Script web app link (it ends in /exec). */
 const API_URL = 'https://script.google.com/macros/s/AKfycbypXiw4UloJU6SWLOqk6rfc_qFVY68rM22ms1sfLoXeesaZ382il0MfpBdj8ouLd_dc/exec';
