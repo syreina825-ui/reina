@@ -158,6 +158,15 @@ textarea.csv{font-size:12px;min-height:110px}
 .ckrow.on .ckt b{text-decoration:line-through;opacity:.6}
 .ckrow.fresh{background:var(--soft);border-radius:12px;transition:background .6s}
 .ckx{border:0;background:none;color:var(--mut);font-size:20px;padding:4px 6px}
+.deljob{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.deljob button{width:100%}
+.danger{background:#b3261e;border-color:#b3261e;color:#fff}
+.askbox{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.askbox.on{display:flex}
+.askcard{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;width:100%;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.askmsg{color:var(--ink);font-size:15px;line-height:1.45;margin:0 0 16px}
+.askbtns{display:flex;gap:10px;justify-content:flex-end}
+.askbtns button{min-width:96px;padding:10px 14px}
 .ckfoot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
 .ckfoot p{font-size:13px;margin:0 0 10px;color:var(--mut)}
 .ckfoot button{width:100%}
@@ -455,7 +464,7 @@ details.hx .hbody .facts{margin-top:8px}
 
   <section id="vJobs" hidden>
     <div class="sbox">
-      <input id="jq" type="search" placeholder="Search jobs, or try overdue and cost>500">
+      <input id="jq" type="search" placeholder="Search jobs, or try overdue and cost autocomplete="off">500">
       <button data-act="clearq">Clear</button>
     </div>
     <div class="jtoolbar">
@@ -470,7 +479,7 @@ details.hx .hbody .facts{margin-top:8px}
 
   <section id="vSpares" hidden>
     <h2>Spares</h2><p id="spsum"></p>
-    <div class="sbox" style="margin:12px 0 8px"><input id="sq" type="search" placeholder="Search: impeller, filter, part number…"><button data-act="clearsq">Clear</button></div>
+    <div class="sbox" style="margin:12px 0 8px"><input id="sq" type="search" placeholder="Search: impeller, filter, part number…" autocomplete="off"><button data-act="clearsq">Clear</button></div>
     <div class="chips" id="spchips"></div>
     <div style="text-align:right"><button id="spall" data-act="spall" style="border:0;background:none;color:var(--acc);font-size:14px;padding:2px 0"></button></div>
     <div id="splist"></div>
@@ -491,7 +500,7 @@ details.hx .hbody .facts{margin-top:8px}
     <div id="archJobs">
       <p style="margin-top:8px">Every completed job, grouped by the year it was finished.</p>
       <div class="sbox" style="margin:12px 0">
-        <input id="aq" type="search" placeholder="Search archive: system:engine, who:oyster, cost>500">
+        <input id="aq" type="search" placeholder="Search archive: system:engine, who:oyster, cost autocomplete="off">500">
         <button data-act="clearA">Clear</button>
       </div>
       <div id="astats"></div>
@@ -499,7 +508,7 @@ details.hx .hbody .facts{margin-top:8px}
     </div>
     <div id="archPhotos" hidden>
       <p style="margin-top:8px">Every photo added to a job, newest first. Tap one to view it.</p>
-      <div class="sbox" style="margin:12px 0"><input id="phq" type="search" placeholder="Search by job or date"><button data-act="phclear">Clear</button></div>
+      <div class="sbox" style="margin:12px 0"><input id="phq" type="search" placeholder="Search by job or date" autocomplete="off"><button data-act="phclear">Clear</button></div>
       <div class="chips" id="phchips"></div>
       <div id="phgrid"><div class="empty">Loading…</div></div>
     </div>
@@ -510,7 +519,7 @@ details.hx .hbody .facts{margin-top:8px}
 
   <section id="vDocs" hidden>
     <h2>Documents</h2><p>Paperwork linked to each job.</p>
-    <div class="sbox" style="margin:12px 0"><input id="dq" type="search" placeholder="Search by job, system or person"></div>
+    <div class="sbox" style="margin:12px 0"><input id="dq" type="search" placeholder="Search by job, system or person" autocomplete="off"></div>
     <div class="card"><h4>Google Drive</h4><p style="font-size:13px">Once your Drive folder is connected, every manual, certificate, warranty and invoice will appear here, linked to its system.</p></div>
     <div id="dlist"></div>
   </section>
@@ -519,7 +528,7 @@ details.hx .hbody .facts{margin-top:8px}
     <button class="archbar" id="invbar" data-act="invtoggle">
       <span><b>🧾 Invoices</b><small id="invsub">Your Invoices folder in Drive · tap to open</small></span><i id="invch">▸</i></button>
     <div class="archwin" id="invwin" hidden>
-      <div class="sbox" style="margin:0 0 10px"><input id="invq" type="search" placeholder="Search by name or company"><button data-act="invclear">Clear</button></div>
+      <div class="sbox" style="margin:0 0 10px"><input id="invq" type="search" placeholder="Search by name or company" autocomplete="off"><button data-act="invclear">Clear</button></div>
       <div class="chips" id="invchips"></div>
       <div id="invlist"><div class="empty">Loading…</div></div>
       <button data-act="invtoggle" style="width:100%;margin-top:12px">Close invoices ▴</button>
@@ -560,7 +569,7 @@ details.hx .hbody .facts{margin-top:8px}
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:200;background:#0d2230;align-items:center;justify-content:center;padding:24px">
 <div style="background:#fff;color:#12202b;border-radius:16px;padding:24px;width:100%;max-width:340px;font-family:system-ui,sans-serif">
 <h2 style="margin:0 0 4px">Reina Maintenance</h2><p style="margin:0 0 14px;color:#5b6b77;font-size:14px">Enter the PIN and your name.</p>
-<input id="lkPin" type="password" inputmode="numeric" placeholder="PIN" style="width:100%;padding:12px;font-size:16px;border:1px solid #c9d3da;border-radius:8px;margin-bottom:10px">
+<input id="lkPin" type="text" inputmode="numeric" autocomplete="off" placeholder="PIN" style="width:100%;padding:12px;font-size:16px;border:1px solid #c9d3da;border-radius:8px;margin-bottom:10px;-webkit-text-security:disc">
 <input id="lkName" placeholder="Your name" autocomplete="name" style="width:100%;padding:12px;font-size:16px;border:1px solid #c9d3da;border-radius:8px;margin-bottom:10px">
 <button onclick="unlock()" style="width:100%;padding:12px;font-size:16px;font-weight:600;border:0;border-radius:8px;background:#0b6a8a;color:#fff">Open</button>
 <p id="lockMsg" style="margin:10px 0 0;color:#b3261e;font-size:14px;min-height:18px"></p></div></div>
@@ -588,7 +597,7 @@ let BASE = [];
 
 /* ---------- offline: saved copies of what you read, and a queue for what you change ---------- */
 const NATIVE_RUN = window.google.script.run;
-const WRITES = new Set(['saveJob', 'saveSpare', 'deleteSpare', 'saveHour', 'deleteHour', 'saveService', 'deleteService', 'svcDone', 'saveSvcSettings', 'saveDraft', 'deleteDraft', 'saveWeekly', 'saveMonthly', 'saveDaily']);
+const WRITES = new Set(['saveJob', 'deleteJob', 'saveSpare', 'deleteSpare', 'saveHour', 'deleteHour', 'saveService', 'deleteService', 'svcDone', 'saveSvcSettings', 'saveDraft', 'deleteDraft', 'saveWeekly', 'saveMonthly', 'saveDaily']);
 const READS = new Set(['getJobs', 'getSpares', 'getHours', 'getServices', 'getSvcLog', 'listFiles', 'listPhotos', 'getDrafts', 'getWeekly', 'getMonthly', 'getDaily']);
 const isOffline = () => !!window.__FORCE_OFFLINE || navigator.onLine === false;
 const isNetErr = e => !e || e instanceof TypeError || /Failed to fetch|NetworkError|Load failed|Cannot reach|offline/i.test((e && e.message) || '');
@@ -611,7 +620,7 @@ async function qFlush(){
   QBUSY = true; let did = false, reload = false;
   while (qLen()) {
     const it = qGet()[0];
-    try { await RAW(it.fn, it.args); did = true; if (it.fn === 'saveJob' || /Service|svcDone/.test(it.fn)) reload = true; qSet(qGet().slice(1)); }
+    try { await RAW(it.fn, it.args); did = true; if (it.fn === 'saveJob' || it.fn === 'deleteJob' || /Service|svcDone/.test(it.fn)) reload = true; qSet(qGet().slice(1)); }
     catch (e) { if (isNetErr(e)) break; qSet(qGet().slice(1)); if (!/^delete/.test(it.fn)) setSync('A change could not be saved: ' + ((e && e.message) || 'error')); }
   }
   QBUSY = false; offBar();
@@ -686,7 +695,7 @@ function pushJob(id, kind){
 }
 function loadJobs(){
   setSync('Loading…');
-  google.script.run.withSuccessHandler(list => { BASE = list; if (!qLen()) { OVR = {}; NEW = []; } qApplyLocal(); setSync(''); renderAll(); loadSpares(); loadHours(); loadServices(); loadDrafts(); loadWeekly(); loadMonthly(); loadDaily(); })
+  google.script.run.withSuccessHandler(list => { BASE = list; pruneDel(list); if (!qLen()) { OVR = {}; NEW = []; } qApplyLocal(); setSync(''); renderAll(); loadSpares(); loadHours(); loadServices(); loadDrafts(); loadWeekly(); loadMonthly(); loadDaily(); })
     .withFailureHandler(e => { syncRetry('Could not load: ' + (e && e.message || 'error')); if (/PIN/.test(e && e.message || '')) { try { localStorage.removeItem('reina-auth'); } catch(x) {} lockScreen(); } }).getJobs(AUTH);
 }
 
@@ -715,6 +724,11 @@ const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } 
 const SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
 let OVR = {};
 let NEW = [];
+/* jobs deleted in the app: hidden at once, and kept here until the sheet no longer lists them */
+let DEL = {};
+try { DEL = JSON.parse(localStorage.getItem('reina-del')) || {}; } catch (e) { DEL = {}; }
+const persistDel = () => { try { localStorage.setItem('reina-del', JSON.stringify(DEL)); } catch (e) {} };
+function pruneDel(list){ Object.keys(DEL).forEach(id => { if (!list.some(b => String(b.id) === id)) delete DEL[id]; }); persistDel(); }
 const persist = () => {};
 
 /* ---------- reference data ---------- */
@@ -758,7 +772,7 @@ const sysL = j => SYS[j.sys] || j.sys || 'No system';
 const catL = j => CAT[j.cat] || j.cat || 'No category';
 const yearOf = j => (j.done || '').slice(0,4);
 const byDue = (a, b) => (days(a.due) ?? 1e5) - (days(b.due) ?? 1e5);
-const all = () => BASE.map(j => ({...j, ...(OVR[j.id] || {})})).concat(NEW.map(j => ({...j})));
+const all = () => BASE.filter(j => !DEL[j.id]).map(j => ({...j, ...(OVR[j.id] || {})})).concat(NEW.filter(j => !DEL[j.id]).map(j => ({...j})));
 const byId = id => all().find(j => String(j.id) === String(id));
 const costNum = j => Number(j.cost) || 0;
 const sumCost = L => L.reduce((s, j) => s + costNum(j), 0);
@@ -913,7 +927,7 @@ function shopHTML(){
     <div class="ckhead">
       <div><h4>Shopping list</h4><p>${ticked} of ${n} bought · tick off as you buy</p></div>
     </div>
-    <div class="ckin"><input id="shIn" placeholder="Add an item to buy"><button class="pri" data-act="shadd">Add</button></div>
+    <div class="ckin"><input id="shIn" placeholder="Add an item to buy" autocomplete="off"><button class="pri" data-act="shadd">Add</button></div>
     ${rows || '<div class="empty" style="padding:16px 0">Nothing on the list. Add items above as you think of them.</div>'}
     <div class="ckfoot">
       <p>Bought items stay on the list until you clear them. Unbought items carry over.</p>
@@ -976,7 +990,7 @@ function ckHTML(){
         <button class="plus" data-act="ckfocus" aria-label="Focus add task">+</button>
       </div>
     </div>
-    <div class="ckin"><input id="ckIn" placeholder="Add a task for today"><button class="pri" data-act="ckadd">Add</button></div>
+    <div class="ckin"><input id="ckIn" placeholder="Add a task for today" autocomplete="off"><button class="pri" data-act="ckadd">Add</button></div>
     ${rows || '<div class="empty" style="padding:16px 0">No tasks yet. Add one above, or use "Add to today" on any job.</div>'}
     <div class="ckfoot">
       <p>Unticked tasks stay on the list and carry over. Ticked tasks go into today's summary.</p>
@@ -992,7 +1006,7 @@ function callsSheet(){
       <button class="ckx" data-act="callde" data-id="${esc(c.id)}" aria-label="Remove call">×</button>
     </div>`).join('');
   openSheet(`<div class="sh-top"><b>Calls</b><button class="x" data-act="close" aria-label="Close">✕</button></div>
-    <div class="ckin"><input id="callIn" placeholder="Who to call, e.g. Oyster Palma"><button class="pri" data-act="calladd">Add</button></div>
+    <div class="ckin"><input id="callIn" placeholder="Who to call, e.g. Oyster Palma" autocomplete="off"><button class="pri" data-act="calladd">Add</button></div>
     ${rows || '<div class="empty">No calls to make.</div>'}`);
 }
 
@@ -1051,7 +1065,7 @@ function dayExisting(day){
   PICKDAY = day;
   openSheet(`<div class="sh-top"><b>Add a job to ${fmt(day)}</b><button class="x" data-act="close" aria-label="Close">✕</button></div>
     <p>Pick a job from your list. Its due date becomes this day.</p>
-    <div class="sbox" style="margin:8px 0"><input id="pq" type="search" placeholder="Search your open jobs"></div>
+    <div class="sbox" style="margin:8px 0"><input id="pq" type="search" placeholder="Search your open jobs" autocomplete="off"></div>
     <div id="pklist"></div>`);
   pickList();
 }
@@ -1248,13 +1262,13 @@ function renderSysDetail(){
   }
 
   const label = sdTabs(k).find(x => x[0] === SD.tab)[1];
-  const fld = (text, id, v) => `<div><label>${text}</label><input id="${id}" value="${esc(v || '')}"></div>`;
+  const fld = (text, id, v) => `<div><label>${text}</label><input id="${id}" value="${esc(v || '')}" autocomplete="off"></div>`;
   let body = '';
   if (SD.tab === 'spec') {
     const s = d.spec;
     const isTender = k === 'TEN';
     const yearField = isTender
-      ? `<div><label>Year purchased <span id="tenAge">${tenAgeText(s.year)}</span></label><input id="sp_year" inputmode="numeric" value="${esc(s.year || '')}" oninput="$('tenAge').textContent=tenAgeText(this.value)"></div>`
+      ? `<div><label>Year purchased <span id="tenAge">${tenAgeText(s.year)}</span></label><input id="sp_year" inputmode="numeric" value="${esc(s.year || '')}" oninput="$('tenAge').textContent=tenAgeText(this.value)" autocomplete="off"></div>`
       : fld('Year installed', 'sp_year', s.year);
     body = `<div class="card"><div class="row2">
         ${fld('Make', 'sp_make', s.make)}${fld('Model', 'sp_model', s.model)}
@@ -1271,9 +1285,9 @@ function renderSysDetail(){
         ${L.length ? `<div class="hbig">${hrsFmt(L[0].h)} h</div><small style="color:var(--mut)">Latest reading, ${esc(fmt(L[0].date))}</small>` : '<div class="empty" style="padding:12px 0">No readings yet. Add the first one below.</div>'}
       </div>
       <div class="card"><h3 style="margin-top:0">Add a reading</h3>
-        <div class="row2"><div><label>Date</label><input id="hr_date" type="date" value="${todayISO()}"></div>
-          <div><label>Hours on the meter</label><input id="hr_h" type="number" inputmode="decimal" min="0" step="0.1"></div></div>
-        <label>Note ${micBtn('hr_note')}</label><input id="hr_note" placeholder="For example: 250 hour service done">
+        <div class="row2"><div><label>Date</label><input id="hr_date" type="date" value="${todayISO()}" autocomplete="off"></div>
+          <div><label>Hours on the meter</label><input id="hr_h" type="number" inputmode="decimal" min="0" step="0.1" autocomplete="off"></div></div>
+        <label>Note ${micBtn('hr_note')}</label><input id="hr_note" placeholder="For example: 250 hour service done" autocomplete="off">
         <div class="actions"><button class="pri" data-act="hrsadd">Save reading</button></div></div>
       ${L.length ? `<div class="card">${L.map(e => `<div class="hrow"><span class="hv">${hrsFmt(e.h)} h</span>
           <div class="ht"><b>${esc(fmt(e.date))}</b><small>${[prevOf[e.id] >= 0 && prevOf[e.id] !== undefined ? '+' + hrsFmt(prevOf[e.id]) + ' h since the one before' : '', e.who, e.note].filter(Boolean).map(esc).join(' · ') || 'No note'}</small></div>
@@ -1289,7 +1303,7 @@ function renderSysDetail(){
           ${x.id ? `<button class="ckx" data-act="docdel" data-id="${esc(x.id)}" aria-label="Remove link">×</button>` : ''}</div>`).join('')
           : '<div class="empty" style="padding:12px 0">No documents yet.</div>'}
         <h3>Add a link</h3>
-        <div class="row2"><div><label>Title</label><input id="da_title"></div><div><label>Link (Google Drive or web)</label><input id="da_url" type="url" placeholder="https://"></div></div>
+        <div class="row2"><div><label>Title</label><input id="da_title" autocomplete="off"></div><div><label>Link (Google Drive or web)</label><input id="da_url" type="url" placeholder="https://" autocomplete="off"></div></div>
         <p class="attmsg" id="da_msg" role="alert"></p>
         <div class="actions"><button class="pri" data-act="docadd">Add link</button></div></div>`;
   } else if (SD.tab === 'svc') {
@@ -1346,7 +1360,7 @@ function renderFilterButton(){
 function viewHTML(j){
   const base = BASE.some(b => String(b.id) === String(j.id));
   const p = pctOf(j);
-  const links = jobFiles(j).map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.label)} ↗</a>`).join('');
+  const links = jobFiles(j).map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener" data-dk="${f.k}" data-di="${f.i}">${esc(f.label)} ↗</a>`).join('');
   const fact = (k, v) => `<div class="fact"><span>${k}</span>${esc(v)}</div>`;
   return `
     <div class="sh-top"><span class="pill ${PRIC[j.prio] || ''}">${esc(PRI[j.prio] || 'Not set')}</span>
@@ -1377,7 +1391,8 @@ function viewHTML(j){
       ${isDone(j) ? `<button data-act="pct" data-id="${esc(j.id)}" data-v="50">Reopen</button>` : `<button data-act="pct" data-id="${esc(j.id)}" data-v="100">Mark complete</button>`}
       ${base && OVR[j.id] ? '<button data-act="reset">Reset to workbook</button>' : ''}
       
-    </div>`;
+    </div>
+    <div class="deljob"><button class="danger" data-act="delJob">Delete this job</button></div>`;
 }
 
 function formHTML(j, isNew, heading){
@@ -1385,22 +1400,22 @@ function formHTML(j, isNew, heading){
   const whoList = [...new Set(all().map(x => x.who).filter(Boolean))].map(w => `<option value="${esc(w)}">`).join('');
   return `
     <div class="sh-top"><b>${heading || (isNew ? 'New job' : 'Edit job')}</b><button class="x" data-act="close" aria-label="Close">✕</button></div>
-    <label>Job ${micBtn('fT')}</label><input id="fT" value="${esc(j.title)}">
+    <label>Job ${micBtn('fT')}</label><input id="fT" value="${esc(j.title)}" autocomplete="off">
     <div class="row2">
       ${f('Importance', `<select id="fP">${Object.keys(PRI).map(k => `<option value="${k}"${k === j.prio ? ' selected' : ''}>${PRI[k]}</option>`).join('')}</select>`)}
       ${f('Category', `<select id="fC">${Object.keys(CAT).map(k => `<option value="${k}"${k === j.cat ? ' selected' : ''}>${CAT[k]}</option>`).join('')}</select>`)}
       ${f('System', `<select id="fS">${Object.keys(SYS).map(k => `<option value="${k}"${k === j.sys ? ' selected' : ''}>${SYS[k]}</option>`).join('')}</select>`)}
       ${f('Who', `<input id="fW" value="${esc(j.who || '')}" list="whoList"><datalist id="whoList">${whoList}</datalist>`)}
-      ${f('Where', `<input id="fWh" value="${esc(j.where || '')}">`)}
-      ${f('Due date', `<input id="fD" type="date" value="${esc(j.due || '')}">`)}
-      ${f('Cost (€)', `<input id="fCo" type="number" step="0.01" value="${j.cost ?? ''}">`)}
-      ${f('Estimated time', `<input id="fE" value="${esc(j.est || '')}">`)}
+      ${f('Where', `<input id="fWh" value="${esc(j.where || '')}" autocomplete="off">`)}
+      ${f('Due date', `<input id="fD" type="date" value="${esc(j.due || '')}" autocomplete="off">`)}
+      ${f('Cost (€)', `<input id="fCo" type="number" step="0.01" value="${j.cost ?? ''}" autocomplete="off">`)}
+      ${f('Estimated time', `<input id="fE" value="${esc(j.est || '')}" autocomplete="off">`)}
     </div>
     <label>Progress: <b id="pv">${pctOf(j)}</b>%</label>
     <input id="fK" type="range" min="0" max="100" step="5" value="${pctOf(j)}" oninput="$('pv').textContent=this.value">
     <label>Notes ${micBtn('fN')}</label><textarea id="fN">${esc(j.notes || '')}</textarea>
     <label>Invoices, documents and photos</label>
-    ${isNew ? '<p style="font-size:13px;margin:4px 0">Save the job first, then you can add photos and files.</p>' : `<div class="attlist">${jobFiles(j).map(f => `<div class="ckrow"><div class="ckt"><a href="${esc(f.url)}" target="_blank" rel="noopener"><b>${esc(f.label)} ↗</b></a></div><button class="ckx" data-act="attdel" data-k="${f.k}" data-i="${f.i}" aria-label="Remove from job">×</button></div>`).join('')}</div>
+    ${isNew ? '<p style="font-size:13px;margin:4px 0">Save the job first, then you can add photos and files.</p>' : `<div class="attlist">${jobFiles(j).map(f => `<div class="ckrow"><div class="ckt"><a href="${esc(f.url)}" target="_blank" rel="noopener" data-dk="${f.k}" data-di="${f.i}"><b>${esc(f.label)} ↗</b></a></div><button class="ckx" data-act="attdel" data-k="${f.k}" data-i="${f.i}" aria-label="Remove from job">×</button></div>`).join('')}</div>
     <button class="attplus" data-act="attach"><b>+</b> Add photo, invoice or document</button>`}
     <p class="attmsg" id="fErr" role="alert"></p>
     <div class="actions${isNew ? ' three' : ''}"><button class="pri" data-act="save">Save</button>${isNew ? '<button data-act="savedraft">Draft</button>' : ''}<button data-act="${isNew ? 'close' : 'cancelEdit'}">Cancel</button></div>`;
@@ -1418,6 +1433,47 @@ function openNew(due, pre, svcId){
   $('sheet').classList.add('on'); $('scrim').classList.add('on');
 }
 function closeS(){ $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); CUR = null; }
+/* a small Cancel / Delete question (the phone's own box only has OK / Cancel) */
+function askDelete(msg, sureLabel, onYes){
+  let bx = document.getElementById('askBox');
+  if (!bx) { bx = document.createElement('div'); bx.id = 'askBox'; bx.className = 'askbox'; document.body.appendChild(bx); }
+  bx.innerHTML = '<div class="askcard"><p class="askmsg"></p><div class="askbtns"><button data-ask="no">Cancel</button><button class="danger" data-ask="yes"></button></div></div>';
+  bx.querySelector('.askmsg').textContent = msg;
+  bx.querySelector('[data-ask="yes"]').textContent = sureLabel || 'Delete';
+  bx.classList.add('on');
+  bx.onclick = e => {
+    const b = e.target.closest('[data-ask]');
+    if (!b && e.target !== bx) return;
+    bx.classList.remove('on'); bx.onclick = null;
+    if (b && b.dataset.ask === 'yes') onYes();
+  };
+}
+/* press and hold a document on a job: Cancel or Delete. The file itself stays in Drive. */
+let DLP = 0, DLPFIRED = false;
+document.addEventListener('pointerdown', e => {
+  DLPFIRED = false; clearTimeout(DLP);
+  const a = e.target.closest && e.target.closest('a[data-dk]'); if (!a) return;
+  const dk = a.dataset.dk, di = +a.dataset.di, label = a.textContent.replace(/\s*↗\s*$/, '').trim();
+  DLP = setTimeout(() => {
+    DLPFIRED = true; try { navigator.vibrate && navigator.vibrate(25); } catch (x) {}
+    const id = CUR && CUR.id, editing = !!document.querySelector('#sheet .attlist');
+    askDelete('Remove "' + label + '" from this job? The file stays in Drive.', 'Remove', () => removeDocFromJob(id, dk, di, editing));
+  }, 600);
+});
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(DLP)));
+document.addEventListener('click', e => { if (DLPFIRED) { DLPFIRED = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('a[data-dk]')) e.preventDefault(); });
+function removeDocFromJob(id, k, i, editing){
+  const j = byId(id); if (!j) return;
+  const arr = fileList(j[k]); arr.splice(i, 1);
+  saveJob(id, {[k]: fileStr(arr)}, jobKindOf(id));
+  renderAll(); openJob(id, editing);
+}
+function deleteJobNow(id){
+  DEL[id] = 1; delete OVR[id]; NEW = NEW.filter(x => String(x.id) !== String(id)); persistDel();
+  closeS(); renderAll();
+  callApi('deleteJob', [id, AUTH], () => setSync('Job deleted'), e => { delete DEL[id]; persistDel(); renderAll(); setSync('NOT deleted: ' + ((e && e.message) || 'error')); });
+}
 
 function saveJob(id, patch, kind){
   const cur = byId(id) || {};
@@ -1600,15 +1656,15 @@ function spEdit(id, pre){
   openSheet(`<div class="sh-top"><b>${id ? 'Edit spare' : 'Add a spare'}</b><button class="x" data-act="close" aria-label="Close">✕</button></div>
     ${SPROOMLOCK ? `<p style="color:#1e8e3e;margin:6px 0 0"><b>New location in ${esc(s.room)}</b></p>` : ''}
     ${SPLOCK ? `<p style="color:#1e8e3e;margin:6px 0 0"><b>Adding to: ${esc(s.spot)}</b><small style="display:block">${esc(s.room || '')}</small></p>` : ''}
-    <label>Item</label><input id="sp_item" value="${esc(s.item)}" placeholder="For example: Impellers">
-    <div class="row2"><div><label>How many</label><input id="sp_qty" type="number" inputmode="numeric" min="0" value="${s.qty == null ? '' : esc(s.qty)}"></div>
-      <div><label>Part number</label><input id="sp_pn" value="${esc(s.partNo || '')}"></div>
+    <label>Item</label><input id="sp_item" value="${esc(s.item)}" placeholder="For example: Impellers" autocomplete="off">
+    <div class="row2"><div><label>How many</label><input id="sp_qty" type="number" inputmode="numeric" min="0" value="${s.qty == null ? '' : esc(s.qty)}" autocomplete="off"></div>
+      <div><label>Part number</label><input id="sp_pn" value="${esc(s.partNo || '')}" autocomplete="off"></div>
       ${SPLOCK || SPROOMLOCK ? '' : `<div><label>Room</label><input id="sp_room" list="dl_room" value="${esc(s.room || '')}"></div>`}
       ${SPLOCK ? '' : `<div><label>${SPROOMLOCK ? 'Name of the new bag, box or basket' : 'Basket, bag or box'}</label><input id="sp_spot" list="dl_spot" value="${esc(s.spot || '')}"></div>`}
       <div><label>System</label><select id="sp_sys"><option value="">None</option>${Object.keys(SYS).filter(k => k !== 'NONE').map(k => `<option value="${k}"${s.sys === k ? ' selected' : ''}>${esc(SYS[k])}</option>`).join('')}</select></div>
-      <div><label>Warn me below</label><input id="sp_min" type="number" inputmode="numeric" min="0" value="${esc(s.min || '')}" placeholder="Optional"></div></div>
+      <div><label>Warn me below</label><input id="sp_min" type="number" inputmode="numeric" min="0" value="${esc(s.min || '')}" placeholder="Optional" autocomplete="off"></div></div>
     <datalist id="dl_room">${rooms.map(r => `<option value="${esc(r)}">`).join('')}</datalist><datalist id="dl_spot">${spots.map(r => `<option value="${esc(r)}">`).join('')}</datalist>
-    <label>Needs checking? (leave empty if fine)</label><input id="sp_flag" value="${esc(s.flag || '')}" placeholder="For example: not sure if working">
+    <label>Needs checking? (leave empty if fine)</label><input id="sp_flag" value="${esc(s.flag || '')}" placeholder="For example: not sure if working" autocomplete="off">
     ${id && s.checked ? `<small style="color:var(--mut)">Last counted ${esc(fmt(s.checked))}</small>` : ''}
     <div class="actions"><button class="pri" data-act="spsave">Save</button>${id ? '<button data-act="spconf">Counted today ✓</button><button data-act="spdel">Remove</button>' : ''}</div>`);
 }
@@ -1735,7 +1791,7 @@ function attDrive(){
   const kind = ATT.kind, lab = FKINDS.find(x => x[0] === kind)[1];
   openSheet(`<div class="sh-top"><b>${esc(lab)} files in Drive</b><button class="x" data-act="close" aria-label="Close">✕</button></div>
     <p style="margin:4px 0">Tap the one that belongs to this job.</p>
-    <div class="sbox" style="margin:8px 0"><input id="drvq" type="search" placeholder="Search by name"></div>
+    <div class="sbox" style="margin:8px 0"><input id="drvq" type="search" placeholder="Search by name" autocomplete="off"></div>
     <div id="drvlist"><div class="empty">Loading…</div></div>
     <div class="actions"><button data-act="attreopen">Back</button></div>`);
   google.script.run.withSuccessHandler(list => { DRV = list || []; drvRender(); })
@@ -1811,7 +1867,7 @@ function invPick(i){
   PICK = {f, q: ''};
   openSheet(`<div class="sh-top"><b>Pin to a job</b><button class="x" data-act="close" aria-label="Close">✕</button></div>
     <p style="margin:4px 0"><b>${esc(f.name)}</b></p>
-    <div class="sbox" style="margin:8px 0"><input id="ipq" type="search" placeholder="Search your jobs"></div><div id="iplist"></div>`);
+    <div class="sbox" style="margin:8px 0"><input id="ipq" type="search" placeholder="Search your jobs" autocomplete="off"></div><div id="iplist"></div>`);
   ipRender();
 }
 let PICK = null;
@@ -1980,12 +2036,12 @@ function wkGridHTML(m){
   const cur = e => (e.s && e.s === nowS ? ' wkcurcol' : '');
   const head = ents.map(e => {
     const top = '<small>' + (e.s ? 'Week ' + e.s + '<br>' + wkSlotRange(e.s, m, y) : 'Extra check') + '</small>';
-    if (e.c) return `<th class="wkslot${cur(e)}${e.s ? '' : ' wkextra'}">${top}<input type="date" data-wkd data-id="${esc(e.c.id)}" value="${esc(e.c.date)}" aria-label="${e.s ? 'Week ' + e.s : 'Extra'} check date">${WKE[e.c.id] ? '<em class="wkun">not saved</em>' : ''}</th>`;
+    if (e.c) return `<th class="wkslot${cur(e)}${e.s ? '' : ' wkextra'}">${top}<input type="date" data-wkd data-id="${esc(e.c.id)}" value="${esc(e.c.date)}" aria-label="${e.s ? 'Week ' + e.s : 'Extra'} check date" autocomplete="off">${WKE[e.c.id] ? '<em class="wkun">not saved</em>' : ''}</th>`;
     const fut = wkFuture(e.s, m);
     return `<th class="wkslot wkempty${cur(e)}">${top}<span class="wkno">${fut ? 'Not yet' : 'Not done'}</span>${isNowM && !fut ? `<button class="wkadd" data-act="wkslot" data-s="${e.s}">+ Add</button>` : ''}</th>`;
   }).join('');
   const cell = (e, inner) => (e.c ? `<td class="${cur(e).trim()}">${inner(e.c)}</td>` : `<td class="wkx${cur(e)}"></td>`);
-  const hours = `<tr><td>Engine hours</td>${ents.map(e => cell(e, c => `<input class="wkhc" inputmode="numeric" data-wkh data-id="${esc(c.id)}" value="${esc(wkNum(c.hours))}" aria-label="Engine hours, ${esc(wkFmt(c.date))}">`)).join('')}</tr>`;
+  const hours = `<tr><td>Engine hours</td>${ents.map(e => cell(e, c => `<input class="wkhc" inputmode="numeric" data-wkh data-id="${esc(c.id)}" value="${esc(wkNum(c.hours))}" aria-label="Engine hours, ${esc(wkFmt(c.date))}" autocomplete="off">`)).join('')}</tr>`;
   const items = WK_ITEMS.map(i => `<tr><td>${esc(i.t)}</td>${ents.map(e => cell(e, c => `<button class="wkcell${c.ticks[i.k] ? ' on' : ''}" data-act="wktog" data-id="${esc(c.id)}" data-k="${i.k}" aria-pressed="${c.ticks[i.k] ? 'true' : 'false'}" aria-label="${esc(i.t)}, ${esc(wkFmt(c.date))}">${c.ticks[i.k] ? '✓' : ''}</button>`)).join('')}</tr>`).join('');
   const counts = `<tr class="wkcountrow"><td>Ticked</td>${ents.map(e => cell(e, c => `${wkDone(c)} of ${WK_ITEMS.length}`)).join('')}</tr>`;
   const notes = cols.some(c => c.notes && c.notes.length) ? `<tr class="wkcountrow"><td>Sheet notes</td>${ents.map(e => cell(e, c => `<small>${esc((c.notes || []).join(' · '))}</small>`)).join('')}</tr>` : '';
@@ -2087,7 +2143,7 @@ function moCtl(i, m){
   const r = MO[i], v = moCell(r, m), pend = !!MOE[moKey(r, m)], pc = pend ? ' pend' : '';
   const lab = esc(r.label.trim()) + ', ' + WK_MONTHS[m] + ' ' + r.y;
   if (moIsHours(r) || (v !== '' && !moYes(v)))
-    return `<input class="mohc${pc}" inputmode="numeric" data-moc data-i="${i}" data-m="${m}" value="${esc(v)}" aria-label="${lab}">`;
+    return `<input class="mohc${pc}" inputmode="numeric" data-moc data-i="${i}" data-m="${m}" value="${esc(v)}" aria-label="${lab}" autocomplete="off">`;
   const on = moYes(v);
   return `<button class="mocell${on ? ' on' : ''}${pc}" data-act="motog" data-i="${i}" data-m="${m}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${lab}">${on ? '✓' : ''}</button>`;
 }
@@ -2160,10 +2216,10 @@ function svcTabHTML(k){
     <button class="pri bigadd" data-act="svcnew">+ Add a service item</button>
     <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Reminders</h3>
       <p style="font-size:13px;margin:4px 0 8px">Each morning the schedule is checked. Anything inside the warning window gets a job made once, and an email lists what is due.</p>
-      <div class="row2"><div><label>Warn this many hours before</label><input id="sv_h" type="number" inputmode="numeric" value="${SVCSET.soonH}"></div>
-        <div><label>Warn this many days before</label><input id="sv_d" type="number" inputmode="numeric" value="${SVCSET.soonD}"></div></div>
+      <div class="row2"><div><label>Warn this many hours before</label><input id="sv_h" type="number" inputmode="numeric" value="${SVCSET.soonH}" autocomplete="off"></div>
+        <div><label>Warn this many days before</label><input id="sv_d" type="number" inputmode="numeric" value="${SVCSET.soonD}" autocomplete="off"></div></div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="sv_auto" type="checkbox" style="width:auto"${SVCSET.auto ? ' checked' : ''}> Make the job automatically</label>
-      <label>Email the list to</label><input id="sv_mail" type="email" inputmode="email" placeholder="name@example.com" value="${esc(SVCSET.email || '')}">
+      <label>Email the list to</label><input id="sv_mail" type="email" inputmode="email" placeholder="name@example.com" value="${esc(SVCSET.email || '')}" autocomplete="off">
       <div class="actions"><button class="pri" data-act="svcset">Save reminders</button></div></div>`;
 }
 function svcEditSheet(id){
@@ -2171,12 +2227,12 @@ function svcEditSheet(id){
   if (!s) return;
   openSheet(`<div class="sh-top"><b>${id ? 'Edit service item' : 'New service item'}</b><button class="x" data-act="close" aria-label="Close">✕</button></div>
     <p style="margin:2px 0;font-size:13px">${esc(SYS[s.sys])}</p>
-    <label>What is done</label><input id="se_task" value="${esc(s.task)}" placeholder="For example: Oil and filter change">
-    <div class="row2"><div><label>Every (hours)</label><input id="se_h" type="number" inputmode="numeric" value="${esc(s.everyH)}"></div>
-      <div><label>Every (months)</label><input id="se_m" type="number" inputmode="numeric" value="${esc(s.everyM)}"></div>
-      <div><label>Last done (date)</label><input id="se_d" type="date" value="${esc(s.lastDate || '')}"></div>
-      <div><label>Last done (hours)</label><input id="se_lh" type="number" inputmode="decimal" step="0.1" value="${esc(s.lastH)}"></div></div>
-    <label>Note ${micBtn('se_note')}</label><input id="se_note" value="${esc(s.note || '')}" placeholder="Part numbers, quantities, who does it">
+    <label>What is done</label><input id="se_task" value="${esc(s.task)}" placeholder="For example: Oil and filter change" autocomplete="off">
+    <div class="row2"><div><label>Every (hours)</label><input id="se_h" type="number" inputmode="numeric" value="${esc(s.everyH)}" autocomplete="off"></div>
+      <div><label>Every (months)</label><input id="se_m" type="number" inputmode="numeric" value="${esc(s.everyM)}" autocomplete="off"></div>
+      <div><label>Last done (date)</label><input id="se_d" type="date" value="${esc(s.lastDate || '')}" autocomplete="off"></div>
+      <div><label>Last done (hours)</label><input id="se_lh" type="number" inputmode="decimal" step="0.1" value="${esc(s.lastH)}" autocomplete="off"></div></div>
+    <label>Note ${micBtn('se_note')}</label><input id="se_note" value="${esc(s.note || '')}" placeholder="Part numbers, quantities, who does it" autocomplete="off">
     <p style="font-size:12.5px;color:var(--mut);margin:6px 0">Use hours, months or both. It is due when the first one comes round.</p>
     <div class="actions"><button class="pri" data-act="seok" data-id="${esc(id || '')}" data-sys="${esc(s.sys)}">Save</button>
       ${id ? `<button class="bad" data-act="sedel" data-id="${esc(id)}">Delete</button>` : ''}<button data-act="close">Cancel</button></div>`);
@@ -2194,9 +2250,9 @@ function svcDoneSheet(id, fromJob){
   const ch = curHours(s.sys);
   openSheet(`<div class="sh-top"><b>${fromJob ? 'Job complete: service done?' : 'Service done'}</b><button class="x" data-act="close" aria-label="Close">✕</button></div>
     <h3 style="margin:6px 0">${esc(SYS[s.sys])}: ${esc(s.task)}</h3>
-    <div class="row2"><div><label>Date</label><input id="sd_date" type="date" value="${todayISO()}"></div>
-      <div><label>Hours on the meter</label><input id="sd_h" type="number" inputmode="decimal" step="0.1" value="${ch != null ? ch : ''}"></div></div>
-    <label>Note ${micBtn('sd_note')}</label><input id="sd_note" placeholder="Parts used, who did it">
+    <div class="row2"><div><label>Date</label><input id="sd_date" type="date" value="${todayISO()}" autocomplete="off"></div>
+      <div><label>Hours on the meter</label><input id="sd_h" type="number" inputmode="decimal" step="0.1" value="${ch != null ? ch : ''}" autocomplete="off"></div></div>
+    <label>Note ${micBtn('sd_note')}</label><input id="sd_note" placeholder="Parts used, who did it" autocomplete="off">
     <p style="font-size:12.5px;color:var(--mut);margin:6px 0">This restarts the countdown from today and adds it to the system history.</p>
     <div class="actions"><button class="pri" data-act="svcdoneok" data-id="${esc(id)}">Save</button><button data-act="close">${fromJob ? 'Not yet' : 'Cancel'}</button></div>`);
 }
@@ -2294,10 +2350,10 @@ function renderCalc(){
     </div>
     <div class="card calc" id="cPanelFuel" ${sub === 'fuel' ? '' : 'hidden'}>
       <h3>Fuel and range</h3>
-      <label>Fuel in tank (liters)<input id="cFuel" type="number" inputmode="decimal" min="0" step="10" value="${s.fuel ?? 3000}"></label>
-      <label>Rate per hour (liters)<input id="cRate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 45" value="${s.rate ?? ''}"></label>
-      <label>Cruising speed (knots)<input id="cSpd" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 7" value="${s.spd ?? ''}"></label>
-      <label>Distance to cover (nautical miles)<input id="cDist" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 120" value="${s.dist ?? ''}"></label>
+      <label>Fuel in tank (liters)<input id="cFuel" type="number" inputmode="decimal" min="0" step="10" value="${s.fuel ?? 3000}" autocomplete="off"></label>
+      <label>Rate per hour (liters)<input id="cRate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 45" value="${s.rate ?? ''}" autocomplete="off"></label>
+      <label>Cruising speed (knots)<input id="cSpd" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 7" value="${s.spd ?? ''}" autocomplete="off"></label>
+      <label>Distance to cover (nautical miles)<input id="cDist" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 120" value="${s.dist ?? ''}" autocomplete="off"></label>
       <div id="cFig"></div>
     </div>
     <div class="card calc" id="cPanelArr" ${sub === 'arr' ? '' : 'hidden'}>
@@ -2306,10 +2362,10 @@ function renderCalc(){
         <button type="button" data-am="arr" class="${mode === 'arr' ? 'on' : ''}">Leaving at</button>
         <button type="button" data-am="dep" class="${mode === 'dep' ? 'on' : ''}">Arriving by</button>
       </div>
-      <label id="aRowDep" ${mode === 'arr' ? '' : 'hidden'}>Departure (date and time)<input id="aDep" type="datetime-local" value="${s.dep || nowLocalInput()}"></label>
-      <label id="aRowArr" ${mode === 'dep' ? '' : 'hidden'}>Arrive by (date and time)<input id="aArr" type="datetime-local" value="${s.arrBy || nowLocalInput()}"></label>
-      <label>Cruising speed (knots)<input id="aSpd" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 7" value="${s.aspd ?? ''}"></label>
-      <label>Distance (nautical miles)<input id="aDist" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 120" value="${s.adist ?? ''}"></label>
+      <label id="aRowDep" ${mode === 'arr' ? '' : 'hidden'}>Departure (date and time)<input id="aDep" type="datetime-local" value="${s.dep || nowLocalInput()}" autocomplete="off"></label>
+      <label id="aRowArr" ${mode === 'dep' ? '' : 'hidden'}>Arrive by (date and time)<input id="aArr" type="datetime-local" value="${s.arrBy || nowLocalInput()}" autocomplete="off"></label>
+      <label>Cruising speed (knots)<input id="aSpd" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 7" value="${s.aspd ?? ''}" autocomplete="off"></label>
+      <label>Distance (nautical miles)<input id="aDist" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 120" value="${s.adist ?? ''}" autocomplete="off"></label>
       <div id="aFig"></div>
     </div>`;
   sec.dataset.built = '1';
@@ -2442,7 +2498,7 @@ function invMove(i){
     ${f.group ? '<button class="mvbtn" data-act="mvgo" data-to="" data-name="">↩ Unpaid or pending (no company folder)</button>' : ''}
     ${groups.filter(([n]) => n !== f.group).map(([n, id]) => `<button class="mvbtn" data-act="mvgo" data-to="${esc(id)}" data-name="${esc(n)}">📁 ${esc(n)}</button>`).join('')}
     <label>Or start a new company folder</label>
-    <div style="display:flex;gap:8px"><input id="mvnew" placeholder="Company name" style="flex:1"><button class="pri" data-act="mvnew">Create and move</button></div>`);
+    <div style="display:flex;gap:8px"><input id="mvnew" placeholder="Company name" style="flex:1" autocomplete="off"><button class="pri" data-act="mvnew">Create and move</button></div>`);
 }
 function mvDo(toId, name, isNew){
   const f = MV && MV.f; if (!f) return; closeS(); setSync('Moving…');
@@ -2688,6 +2744,7 @@ document.addEventListener('click', e => {
       const k = a.dataset.k, arr = fileList((byId(CUR.id) || {})[k]); arr.splice(+a.dataset.i, 1);
       saveJob(CUR.id, {[k]: fileStr(arr)}, CUR.kind); renderAll(); return openJob(CUR.id, true);
     }
+    if (act === 'delJob') return askDelete('Delete this job? It comes off the job list. Its Drive folder and files stay in Drive, and a copy of the row is kept on the Deleted jobs tab.', 'Delete', () => deleteJobNow(CUR.id));
     if (act === 'edit') return openJob(CUR.id, true);
     if (act === 'cancelEdit') return openJob(CUR.id, false);
     if (act === 'new') return openNew();
